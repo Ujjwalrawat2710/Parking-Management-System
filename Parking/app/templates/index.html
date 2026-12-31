@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Parking Management System</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="top-navbar">
+    <div class="brand-container">
+      <div class="brand-logo-icon">P</div>
+      <div>
+        <div class="brand-title">Metro Smart Parking</div>
+        <div class="brand-subtitle">Automated Multi-Level Facility</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <span class="status-pill available">&#9679; Facility Open 24/7</span>
+      <a href="/login" class="btn btn-outline btn-sm">User Login</a>
+      <a href="/register" class="btn btn-primary btn-sm">Register</a>
+      <a href="/guard-login" class="btn btn-success btn-sm">Guard Portal</a>
+      <a href="/admin-login" class="btn btn-admin btn-sm">Admin Portal</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <h1 class="hero-title">Intelligent Parking, Fast EV Charging & Safety Solutions</h1>
+    <p class="hero-subtitle">
+      Seamless real-time slot booking, live entry & exit processing, Level 2/3 EV charging stations, safety helmet rentals, and 24/7 monitored security.
+    </p>
+
+    <!-- Emergency Help Bar -->
+    <div class="emergency-banner">
+      <div class="emergency-info">
+        <h3>&#9888; 24/7 On-Site Emergency & Medical Assistance Desk</h3>
+        <p>Helpline: <strong class="emergency-helpline-display">+91 1800 120 7275 / 112</strong> &nbsp;|&nbsp; First Aid Post: <strong class="first-aid-display">Booth B1 (Call 108)</strong></p>
+      </div>
+      <div>
+        <a href="/login" class="btn btn-outline" style="background:white; color:#b91c1c; font-weight:700;">Submit Assistance Request</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Distinct Action Portals -->
+  <div class="portal-cards-grid">
+    <!-- User Login Card -->
+    <div class="portal-card user">
+      <div class="portal-icon">&#128663;</div>
+      <h2 class="portal-title">User Portal</h2>
+      <p class="portal-desc">
+        Sign in to book parking slots in advance, register your vehicles, track check-in timestamps, pay parking fees, and reserve EV chargers.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:0.5rem; width:100%;">
+        <a href="/login" class="btn btn-primary btn-block">Sign In as User</a>
+        <a href="/register" class="btn btn-outline btn-block">Create New User Account</a>
+      </div>
+    </div>
+
+    <!-- Admin Portal Card -->
+    <div class="portal-card admin">
+      <div class="portal-icon">&#128737;</div>
+      <h2 class="portal-title">Administrator Portal</h2>
+      <p class="portal-desc">
+        Full administrative control: slot configurations, gate entry & exit, automated billing, booking approvals, EV stations, CCTV logs, and staff shifts.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:0.5rem; width:100%;">
+        <a href="/admin-login" class="btn btn-admin btn-block">Access Admin Console</a>
+        <a href="/admin-setup" class="btn btn-outline btn-block" style="font-size:0.8rem;">Initial Setup / First Admin</a>
+      </div>
+    </div>
+
+    <!-- New Registration Card -->
+    <div class="portal-card register">
+      <div class="portal-icon">&#128100;</div>
+      <h2 class="portal-title">New User Registration</h2>
+      <p class="portal-desc">
+        New to the facility? Register your vehicle for automated slot booking, helmet rentals, and instant online receipt downloads.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:0.5rem; width:100%;">
+        <a href="/register" class="btn btn-success btn-block">Register Account</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Facility Features Section -->
+  <div style="max-width:960px; margin:0 auto 4rem; padding:0 1rem;">
+    <h3 style="font-size:1.5rem; font-weight:700; margin-bottom:1.25rem; text-align:center;">
+      Facility Highlights & Safety Amenities
+    </h3>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Multilevel Parking</div>
+        <div class="stat-value" style="font-size:1.4rem;">4 Levels</div>
+        <div class="stat-sub">Ground, Floor 1, Floor 2 & Basement</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">EV Fast Charging</div>
+        <div class="stat-value" style="font-size:1.4rem;">Level 2 & 3</div>
+        <div class="stat-sub">CCS2 & Type 2 up to 60 kW</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Safety First</div>
+        <div class="stat-value" style="font-size:1.4rem;">Helmets & Aid</div>
+        <div class="stat-sub">Clean helmet rentals & First Aid post</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Security Monitored</div>
+        <div class="stat-value" style="font-size:1.4rem;">24/7 CCTV</div>
+        <div class="stat-sub">Active guard patrols across all zones</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer style="margin-top:auto; background:#ffffff; border-top:1px solid var(--gray-200); padding:1.5rem; text-align:center; font-size:0.875rem; color:var(--gray-500);">
+    &copy; 2026 Metro Smart Parking Management System. Built with Python, FastAPI, SQLite & SQLAlchemy.
+  </footer>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    // Fetch emergency announcement
+    API.get('/api/emergency/info').then(data => {
+      document.querySelectorAll('.emergency-helpline-display').forEach(el => el.innerText = data.facility_helpline);
+      document.querySelectorAll('.first-aid-display').forEach(el => el.innerText = data.first_aid_post);
+    }).catch(() => {});
+  </script>
+</body>
+</html>
+

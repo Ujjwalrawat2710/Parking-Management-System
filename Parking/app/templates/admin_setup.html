@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Initial Setup - Smart Parking System</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="admin-layout">
+
+  <!-- Top Header -->
+  <header class="top-navbar admin-header">
+    <div class="brand-container">
+      <div class="brand-logo-icon">&#128737;</div>
+      <div>
+        <a href="/" class="brand-title" style="text-decoration:none;">Metro Smart Parking</a>
+        <div class="brand-subtitle">Initial Administrator Setup</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a href="/" class="btn btn-outline btn-sm">Home</a>
+      <a href="/admin-login" class="btn btn-admin btn-sm">Admin Login</a>
+    </div>
+  </header>
+
+  <div class="auth-wrapper">
+    <div class="auth-card" style="border-top: 4px solid var(--admin-accent); max-width:520px;">
+      <div class="auth-header">
+        <div style="font-size:2rem; margin-bottom:0.5rem;">&#9881;</div>
+        <h2>First-Time Admin Setup</h2>
+        <p>Initialize the master administrator account for this facility</p>
+      </div>
+
+      <div class="alert alert-warning" style="font-size:0.825rem;">
+        &#9888; Security Rule: This setup endpoint is only available when no administrator account exists in the database. Once created, initial setup is permanently locked.
+      </div>
+
+      <div id="auth-error" class="alert alert-danger" style="display:none;"></div>
+
+      <form id="admin-setup-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="username">Admin Username *</label>
+            <input type="text" id="username" class="form-control" placeholder="e.g. facility_admin" required minlength="3">
+          </div>
+          <div class="form-group">
+            <label for="full_name">Administrator Name *</label>
+            <input type="text" id="full_name" class="form-control" placeholder="e.g. Chief Operations Officer" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email">Admin Email *</label>
+            <input type="email" id="email" class="form-control" placeholder="admin@parking.facility" required>
+          </div>
+          <div class="form-group">
+            <label for="phone">Contact Phone</label>
+            <input type="text" id="phone" class="form-control" placeholder="+91 98450 12345">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="password">Master Password *</label>
+            <input type="password" id="password" class="form-control" placeholder="At least 6 characters" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label for="confirm_password">Confirm Master Password *</label>
+            <input type="password" id="confirm_password" class="form-control" placeholder="Re-type password" required minlength="6">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-admin btn-block" style="margin-top:0.5rem;">
+          Initialize Master Administrator
+        </button>
+      </form>
+
+      <div style="margin-top:1.5rem; text-align:center; font-size:0.875rem;">
+        Already created an administrator? <a href="/admin-login" style="color:var(--admin-accent); font-weight:600;">Sign in here</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/auth.js"></script>
+</body>
+</html>
+

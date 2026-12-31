@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Console - Smart Parking System</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="admin-layout">
+
+  <!-- Top Navigation Header -->
+  <header class="top-navbar admin-header">
+    <div class="brand-container">
+      <div class="brand-logo-icon">&#128737;</div>
+      <div>
+        <div class="brand-title">Metro Smart Parking</div>
+        <div class="brand-subtitle">Administrator Control Center</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <div class="user-profile-badge">
+        <span id="admin-display-name">Loading...</span>
+        <span class="role-tag admin">Administrator</span>
+      </div>
+      <button id="btn-admin-logout" class="btn btn-outline btn-sm">Log Out</button>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li>
+          <button class="nav-link active" data-tab="admin-tab-overview">
+            <span>&#128202;</span> Operations Overview
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-gate">
+            <span>&#128678;</span> Entry & Exit Gate Control
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-slots">
+            <span>&#128663;</span> Parking Slots Management
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-bookings">
+            <span>&#128197;</span> Advance Bookings
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-users">
+            <span>&#128101;</span> Registered Users
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-history">
+            <span>&#128337;</span> Sessions & All Payments
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-ev">
+            <span>&#9889;</span> EV Charging Stations
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-helmets">
+            <span>&#9975;</span> Helmet Inventory
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-cctv">
+            <span>&#127909;</span> CCTV & Security Logs
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-staff">
+            <span>&#128110;</span> Guard & Staff Shifts
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-traffic">
+            <span>&#128680;</span> Guard Activity &amp; Traffic
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-emergency">
+            <span>&#9888;</span> Emergency & Incidents
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-settings">
+            <span>&#9881;</span> Rates & Facility Settings
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="admin-tab-reports">
+            <span>&#128200;</span> Occupancy & Revenue Reports
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div style="font-size:0.75rem; color:var(--gray-500); line-height:1.4;">
+          Facility Control Room <br>
+          <strong style="color:var(--admin-accent);">Admin Mode Active</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- ================= TAB 1: OPERATIONS OVERVIEW ================= -->
+      <section id="admin-tab-overview" class="tab-panel active">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Facility Operations Overview</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Real-time metrics, slot capacity, revenue, and active shifts</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadOverviewStats()">Refresh Stats</button>
+        </div>
+
+        <!-- 8 Key Metrics Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Parking Slots</div>
+            <div class="stat-value" id="stat-total-slots">0</div>
+            <div class="stat-sub">Across 4 levels</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Available Slots</div>
+            <div class="stat-value" style="color:var(--success);" id="stat-available-slots">0</div>
+            <div class="stat-sub">Ready for parking</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Occupied Slots</div>
+            <div class="stat-value" style="color:var(--danger);" id="stat-occupied-slots">0</div>
+            <div class="stat-sub">Currently parked</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Reserved Slots</div>
+            <div class="stat-value" style="color:var(--warning);" id="stat-reserved-slots">0</div>
+            <div class="stat-sub">Upcoming reservations</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Parked Vehicles</div>
+            <div class="stat-value" id="stat-parked-vehicles">0</div>
+            <div class="stat-sub">Inside facility</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Today's Revenue</div>
+            <div class="stat-value" style="color:var(--primary);" id="stat-today-revenue">₹0.00</div>
+            <div class="stat-sub">Paid transactions today</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value" id="stat-total-revenue">₹0.00</div>
+            <div class="stat-sub">All-time revenue</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active EV Sessions</div>
+            <div class="stat-value" style="color:var(--admin-accent);" id="stat-active-ev">0</div>
+            <div class="stat-sub">Charging now</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Helmet Rentals</div>
+            <div class="stat-value" id="stat-active-helmets">0</div>
+            <div class="stat-sub">Rented by riders</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Open Emergencies</div>
+            <div class="stat-value" style="color:var(--danger);" id="stat-emergencies">0</div>
+            <div class="stat-sub">Pending response</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Guards on Duty</div>
+            <div class="stat-value" style="color:var(--success);" id="stat-guards-duty">0</div>
+            <div class="stat-sub">Active shift patrols</div>
+          </div>
+        </div>
+
+        <div style="background:white; border:1px solid var(--gray-200); border-radius:var(--radius); padding:1.25rem; box-shadow:var(--shadow);">
+          <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:1rem;">Recent Facility Activity</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Session Code</th>
+                  <th>Slot</th>
+                  <th>Plate Number</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="overview-recent-sessions">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: ENTRY & EXIT GATE CONTROL ================= -->
+      <section id="admin-tab-gate" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Vehicle Entry & Exit Gate Control</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Record vehicle check-in, assign slots, and process checkout billing</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadGateModule()">Refresh</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 360px 1fr; gap:1.5rem; align-items:start;">
+          <!-- Left Column: Entry Check-In & Exit Gate Verification -->
+          <div style="display:flex; flex-direction:column; gap:1.25rem;">
+            <!-- Check In Form -->
+            <div class="stat-card">
+              <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Manual Entry Check-In</h3>
+              <form id="gate-check-in-form">
+                <div class="form-group">
+                  <label for="gate-slot-id">Assign Parking Slot *</label>
+                  <select id="gate-slot-id" class="form-control" required>
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="gate-plate">License Plate Number *</label>
+                  <input type="text" id="gate-plate" class="form-control" placeholder="e.g. KA 05 MM 3344">
+                  <label style="display:flex; align-items:center; gap:0.5rem; margin-top:0.45rem; font-weight:500; font-size:0.8rem; cursor:pointer;">
+                    <input type="checkbox" id="gate-plate-unreadable">
+                    <span>Mark plate unreadable / invalid (route to side area)</span>
+                  </label>
+                </div>
+
+                <div class="form-group">
+                  <label for="gate-type">Vehicle Type *</label>
+                  <select id="gate-type" class="form-control" required>
+                    <option value="Car">Car</option>
+                    <option value="Bike">Bike / Two-Wheeler</option>
+                    <option value="EV">Electric Vehicle (EV)</option>
+                    <option value="Truck">Truck / Heavy Van</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="gate-notes">Gate Notes / Driver Info</label>
+                  <input type="text" id="gate-notes" class="form-control" placeholder="Optional notes">
+                </div>
+
+                <div class="form-group" style="background:var(--warning-light); border:1px solid #fde68a; border-radius:6px; padding:0.6rem;">
+                  <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0; font-size:0.82rem; cursor:pointer;">
+                    <input type="checkbox" id="gate-is-emergency" onchange="document.getElementById('gate-em-svc-wrap').style.display=this.checked?'block':'none'">
+                    <span>Authorized Emergency Vehicle Priority</span>
+                  </label>
+                  <div id="gate-em-svc-wrap" style="display:none; margin-top:0.5rem;">
+                    <select id="gate-em-service" class="form-control">
+                      <option value="Police">Police</option>
+                      <option value="Ambulance">Ambulance</option>
+                      <option value="Fire Brigade">Fire Brigade</option>
+                      <option value="Authorized Emergency">Authorized Emergency</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                  &#10148; Open Barrier &amp; Issue Coupon
+                </button>
+              </form>
+            </div>
+
+            <!-- Exit Verification Form (by Coupon ID & Vehicle Number) -->
+            <div class="stat-card">
+              <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:0.85rem;">Exit Gate Plate &amp; Coupon Verification</h3>
+              <form id="gate-exit-verify-form">
+                <div class="form-group">
+                  <label for="exit-coupon-id">Parking Coupon ID *</label>
+                  <input type="text" id="exit-coupon-id" class="form-control" placeholder="e.g. CPN-261215-XXXXXX" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="exit-plate-verify">Entered / Scanned Vehicle Number *</label>
+                  <input type="text" id="exit-plate-verify" class="form-control" placeholder="e.g. KA 05 MM 3344">
+                  <label style="display:flex; align-items:center; gap:0.5rem; margin-top:0.45rem; font-weight:500; font-size:0.8rem; cursor:pointer;">
+                    <input type="checkbox" id="exit-plate-unreadable">
+                    <span>Plate unreadable / damaged at exit</span>
+                  </label>
+                </div>
+
+                <div class="form-group">
+                  <label for="exit-payment-method">Payment Method</label>
+                  <select id="exit-payment-method" class="form-control">
+                    <option value="Cash">Cash at Exit Barrier</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="UPI / Online">UPI / QR Code</option>
+                    <option value="Wallet">Digital Wallet</option>
+                  </select>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-block">
+                  &#10003; Verify Coupon &amp; Process Exit
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right Column: Active Parked Vehicles & Side Verification Queue -->
+          <div>
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Currently Parked Vehicles</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Coupon ID</th>
+                    <th>Slot</th>
+                    <th>Plate Number</th>
+                    <th>Type</th>
+                    <th>Entry Time</th>
+                    <th>Elapsed</th>
+                    <th>Rate</th>
+                    <th>Verification</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="gate-active-sessions">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Side Verification Area Queue -->
+            <div style="margin-top:1.75rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                <div>
+                  <h3 style="font-size:1.15rem; font-weight:700; color:var(--warning);">Side Verification Area Queue</h3>
+                  <p style="font-size:0.8rem; color:var(--gray-500);">Vehicles requiring plate/coupon verification are routed here so main entry &amp; exit lanes remain clear.</p>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Coupon ID</th>
+                      <th>Stage</th>
+                      <th>Recorded / Exit Plate</th>
+                      <th>Reason &amp; Side Area</th>
+                      <th>Status</th>
+                      <th>Staff / Admin Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gate-verification-queue">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: SLOT MANAGEMENT ================= -->
+      <section id="admin-tab-slots" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Parking Slots Management</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Add, edit, remove slots, adjust hourly rates, or toggle maintenance</p>
+          </div>
+          <button class="btn btn-admin" onclick="openAddSlotModal()">+ Add New Slot</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar">
+          <div style="min-width:160px;">
+            <select id="admin-slot-floor-filter" class="form-control" onchange="loadSlotManagement()">
+              <option value="">All Floors</option>
+              <option value="Ground">Ground Floor</option>
+              <option value="Floor 1">Floor 1</option>
+              <option value="Floor 2">Floor 2</option>
+              <option value="Basement">Basement</option>
+            </select>
+          </div>
+          <div style="min-width:160px;">
+            <select id="admin-slot-status-filter" class="form-control" onchange="loadSlotManagement()">
+              <option value="">All Statuses</option>
+              <option value="Available">Available</option>
+              <option value="Occupied">Occupied</option>
+              <option value="Reserved">Reserved</option>
+              <option value="Maintenance">Maintenance</option>
+            </select>
+          </div>
+          <button class="btn btn-outline" onclick="loadSlotManagement()">Filter</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Slot Number</th>
+                <th>Floor</th>
+                <th>Vehicle Type</th>
+                <th>Hourly Rate</th>
+                <th>Status</th>
+                <th>Active</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-slots-table">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: ADVANCE BOOKINGS ================= -->
+      <section id="admin-tab-bookings" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Advance Reservations Management</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">View, approve, complete, or cancel future parking reservations</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadAdminBookings()">Refresh</button>
+        </div>
+
+        <div class="filter-bar">
+          <div style="flex:1; min-width:200px;">
+            <input type="text" id="admin-booking-search" class="form-control" placeholder="Search by Booking Code or Plate..." oninput="loadAdminBookings()">
+          </div>
+          <div style="min-width:160px;">
+            <select id="admin-booking-status-filter" class="form-control" onchange="loadAdminBookings()">
+              <option value="">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <button class="btn btn-outline" onclick="loadAdminBookings()">Filter</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Booking Code</th>
+                <th>Customer</th>
+                <th>Slot</th>
+                <th>Plate</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-bookings-table">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= TAB 5: REGISTERED USERS ================= -->
+      <section id="admin-tab-users" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">User Account Management</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Monitor registered driver accounts, activate/deactivate privileges</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadAdminUsers()">Refresh</button>
+        </div>
+
+        <div class="filter-bar">
+          <div style="flex:1; min-width:200px;">
+            <input type="text" id="admin-user-search" class="form-control" placeholder="Search username, full name, email or phone..." oninput="loadAdminUsers()">
+          </div>
+          <div style="min-width:160px;">
+            <select id="admin-user-role-filter" class="form-control" onchange="loadAdminUsers()">
+              <option value="">All Roles</option>
+              <option value="USER">USER</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+          <button class="btn btn-outline" onclick="loadAdminUsers()">Search</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-table">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= TAB 6: SESSIONS & PAYMENTS ================= -->
+      <section id="admin-tab-history" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">All Parking Sessions & Payment Records</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Comprehensive log of vehicle check-in sessions and payment transactions</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadAdminHistory()">Refresh</button>
+        </div>
+
+        <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Completed & Active Parking Sessions</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Session Code</th>
+                <th>Coupon ID</th>
+                <th>Slot</th>
+                <th>Vehicle Plate</th>
+                <th>Entry Time</th>
+                <th>Exit Time</th>
+                <th>Duration</th>
+                <th>Total Fee</th>
+                <th>Session Status</th>
+                <th>Verification</th>
+                <th>Payment</th>
+                <th>Coupon</th>
+              </tr>
+            </thead>
+            <tbody id="admin-sessions-table">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="font-size:1.15rem; font-weight:700; margin:2rem 0 1rem;">Payment Transaction Ledger</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Transaction ID</th>
+                <th>Customer</th>
+                <th>Category</th>
+                <th>Payment Method</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="admin-payments-table">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= TAB 7: EV CHARGING STATIONS ================= -->
+      <section id="admin-tab-ev" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">EV Charging Station Management</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Configure high-power charging bays, power ratings, and charging sessions</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadAdminEV()">Refresh</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 360px 1fr; gap:1.5rem; align-items:start; margin-bottom:2rem;">
+          <!-- Add EV Station -->
+          <div class="stat-card">
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Add New EV Station</h3>
+            <form id="add-ev-station-form">
+              <div class="form-group">
+                <label for="ev-new-code">Station Code *</label>
+                <input type="text" id="ev-new-code" class="form-control" placeholder="e.g. EV-ST-5" required>
+              </div>
+              <div class="form-group">
+                <label for="ev-new-name">Station Name *</label>
+                <input type="text" id="ev-new-name" class="form-control" placeholder="e.g. Basement Fast Charger 2" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="ev-new-conn">Connector *</label>
+                  <select id="ev-new-conn" class="form-control" required>
+                    <option value="CCS2">CCS2 (DC Fast)</option>
+                    <option value="Type 2">Type 2 (AC Fast)</option>
+                    <option value="CHAdeMO">CHAdeMO</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="ev-new-power">Power (kW) *</label>
+                  <input type="number" id="ev-new-power" class="form-control" value="22" step="0.5" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="ev-new-floor">Floor *</label>
+                  <input type="text" id="ev-new-floor" class="form-control" value="Ground" required>
+                </div>
+                <div class="form-group">
+                  <label for="ev-new-rate">Hourly Rate (₹) *</label>
+                  <input type="number" id="ev-new-rate" class="form-control" value="25.00" step="0.5" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Add EV Station</button>
+            </form>
+          </div>
+
+          <!-- Stations Table -->
+          <div>
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Active EV Charging Stations</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Floor</th>
+                    <th>Connector & Power</th>
+                    <th>Rate</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-ev-stations-table">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">All EV Charging Sessions</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Session Code</th>
+                <th>Station</th>
+                <th>User / Vehicle</th>
+                <th>Started</th>
+                <th>Duration</th>
+                <th>Energy (kWh)</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-ev-sessions-table">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= TAB 8: HELMET INVENTORY ================= -->
+      <section id="admin-tab-helmets" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Helmet Inventory & Rentals Management</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Inventory stock control, rental status tracking, and return processing</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadAdminHelmets()">Refresh</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 320px 1fr; gap:1.5rem; align-items:start; margin-bottom:2rem;">
+          <!-- Add Helmet -->
+          <div class="stat-card">
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Add Helmet to Stock</h3>
+            <form id="add-helmet-form">
+              <div class="form-group">
+                <label for="hlm-new-code">Helmet Code *</label>
+                <input type="text" id="hlm-new-code" class="form-control" placeholder="e.g. HLM-07" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="hlm-new-size">Size *</label>
+                  <select id="hlm-new-size" class="form-control" required>
+                    <option value="S">S</option>
+                    <option value="M" selected>M</option>
+                    <option value="L">L</option>
+                    <option value="XL">XL</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="hlm-new-cond">Condition *</label>
+                  <select id="hlm-new-cond" class="form-control" required>
+                    <option value="Excellent">Excellent</option>
+                    <option value="Good" selected>Good</option>
+                    <option value="Fair">Fair</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="hlm-new-price">Flat Rental Price (₹) *</label>
+                <input type="number" id="hlm-new-price" class="form-control" value="15.00" step="1.0" required>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Add Helmet</button>
+            </form>
+          </div>
+
+          <!-- Helmets Table -->
+          <div>
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Helmet Stock</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Size</th>
+                    <th>Condition</th>
+                    <th>Rental Price</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-helmets-table">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Helmet Rentals Log</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Rental Code</th>
+                <th>Helmet</th>
+                <th>Rented By</th>
+                <th>Rental Start</th>
+                <th>Rental End</th>
+                <th>Fee</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-rentals-table">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= TAB 9: CCTV & SECURITY ================= -->
+      <section id="admin-tab-cctv" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">CCTV Surveillance & Security Monitoring</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Facility camera coverage status, IP diagnostics, and security event logs</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadAdminCCTV()">Refresh</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 340px; gap:1.5rem; margin-bottom:2rem; align-items:start;">
+          <!-- Cameras Grid -->
+          <div>
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Surveillance Camera Fleet</h3>
+            <div id="admin-cctv-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:1rem;">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Add Camera Form -->
+          <div class="stat-card">
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Register Camera</h3>
+            <form id="add-camera-form">
+              <div class="form-group">
+                <label for="cam-new-code">Camera Code *</label>
+                <input type="text" id="cam-new-code" class="form-control" placeholder="e.g. CAM-F2-02" required>
+              </div>
+              <div class="form-group">
+                <label for="cam-new-loc">Physical Location *</label>
+                <input type="text" id="cam-new-loc" class="form-control" placeholder="e.g. Floor 2 Ramp" required>
+              </div>
+              <div class="form-group">
+                <label for="cam-new-floor">Floor *</label>
+                <input type="text" id="cam-new-floor" class="form-control" value="Floor 2" required>
+              </div>
+              <div class="form-group">
+                <label for="cam-new-cov">Coverage Area *</label>
+                <input type="text" id="cam-new-cov" class="form-control" placeholder="e.g. Ramps & Parking F2-01..05" required>
+              </div>
+              <div class="form-group">
+                <label for="cam-new-ip">Network IP</label>
+                <input type="text" id="cam-new-ip" class="form-control" value="192.168.1.110">
+              </div>
+              <button type="submit" class="btn btn-admin btn-block">Add Camera</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Security Incident Logs -->
+        <div style="display:grid; grid-template-columns: 1fr 340px; gap:1.5rem; align-items:start;">
+          <div>
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Security Incident & Activity Log</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Camera / Zone</th>
+                    <th>Event</th>
+                    <th>Details</th>
+                    <th>Severity</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-security-logs-table">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Manual Log Event -->
+          <div class="stat-card">
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Record Security Event</h3>
+            <form id="add-security-log-form">
+              <div class="form-group">
+                <label for="log-new-type">Event Type *</label>
+                <select id="log-new-type" class="form-control" required>
+                  <option value="Routine Check">Routine Patrol Check</option>
+                  <option value="Gate Access">Gate Access / Barrier Override</option>
+                  <option value="Unauthorized Entry">Unauthorized Entry Attempt</option>
+                  <option value="Motion Alert">Motion Alert Outside Operating Zone</option>
+                  <option value="Safety Hazard">Safety Hazard Identified</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="log-new-sev">Severity *</label>
+                <select id="log-new-sev" class="form-control" required>
+                  <option value="Info">Info</option>
+                  <option value="Warning">Warning</option>
+                  <option value="High">High</option>
+                  <option value="Critical">Critical</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="log-new-details">Incident Details *</label>
+                <textarea id="log-new-details" class="form-control" rows="3" placeholder="Provide event details..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Log Event</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 10: GUARD & STAFF DUTY ================= -->
+      <section id="admin-tab-staff" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Guard & Staff Shift Duty Tracking</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Shift assignments, duty check-in/out timestamps, and patrol logs</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadAdminStaff()">Refresh</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 340px 1fr; gap:1.5rem; align-items:start; margin-bottom:2rem;">
+          <!-- Add Staff Form -->
+          <div class="stat-card">
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Add Staff Member</h3>
+            <form id="add-staff-form">
+              <div class="form-group">
+                <label for="staff-new-name">Staff Full Name *</label>
+                <input type="text" id="staff-new-name" class="form-control" placeholder="e.g. Robert King" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="staff-new-badge">Badge # *</label>
+                  <input type="text" id="staff-new-badge" class="form-control" placeholder="e.g. GRD-105" required>
+                </div>
+                <div class="form-group">
+                  <label for="staff-new-role">Role *</label>
+                  <select id="staff-new-role" class="form-control" required>
+                    <option value="Security Guard">Security Guard</option>
+                    <option value="Parking Attendant">Parking Attendant</option>
+                    <option value="EV Specialist">EV Specialist</option>
+                    <option value="Supervisor">Supervisor</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="staff-new-contact">Contact Phone *</label>
+                <input type="text" id="staff-new-contact" class="form-control" placeholder="+91 98765 43210" required>
+              </div>
+              <div class="form-group">
+                <label for="staff-new-zone">Assigned Zone</label>
+                <input type="text" id="staff-new-zone" class="form-control" value="Ground Floor" required>
+              </div>
+              <button type="submit" class="btn btn-admin btn-block">Add Staff</button>
+            </form>
+          </div>
+
+          <!-- Staff Table -->
+          <div>
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Staff Directory</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Badge #</th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Contact</th>
+                    <th>Assigned Zone</th>
+                    <th>Duty Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-staff-table">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shift Check In Form & Duty Logs -->
+        <div style="display:grid; grid-template-columns: 340px 1fr; gap:1.5rem; align-items:start;">
+          <div class="stat-card">
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Start Duty Shift</h3>
+            <form id="checkin-duty-form">
+              <div class="form-group">
+                <label for="duty-staff-select">Select Guard / Staff *</label>
+                <select id="duty-staff-select" class="form-control" required>
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="duty-shift-name">Shift *</label>
+                <select id="duty-shift-name" class="form-control" required>
+                  <option value="Morning (06:00 - 14:00)">Morning (06:00 - 14:00)</option>
+                  <option value="Evening (14:00 - 22:00)">Evening (14:00 - 22:00)</option>
+                  <option value="Night (22:00 - 06:00)">Night (22:00 - 06:00)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="duty-notes">Shift Handover Notes</label>
+                <input type="text" id="duty-notes" class="form-control" placeholder="e.g. Handover keys, radio checked">
+              </div>
+              <button type="submit" class="btn btn-success btn-block">&#9654; Check In for Duty</button>
+            </form>
+          </div>
+
+          <div>
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Duty Shift Logs</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Staff Name</th>
+                    <th>Shift</th>
+                    <th>Duty Start</th>
+                    <th>Duty End</th>
+                    <th>Notes</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-duty-logs-table">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 11: EMERGENCY DESK ================= -->
+      <section id="admin-tab-emergency" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Emergency Response Desk</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Live incoming assistance requests, guard dispatch, and accident reports</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadAdminEmergency()">Refresh</button>
+        </div>
+
+        <div style="margin-bottom:1.5rem;">
+          <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:0.75rem;">Dedicated Emergency Reserved Slots (Police / Ambulance / Fire Brigade)</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Slot</th>
+                  <th>Floor</th>
+                  <th>Reserved For</th>
+                  <th>Status</th>
+                  <th>Active / Booked Emergency Vehicle</th>
+                </tr>
+              </thead>
+              <tbody id="admin-emergency-slots-table">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:0.75rem;">Emergency &amp; Assistance Reports</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Reporter Info</th>
+                <th>Location</th>
+                <th>Plate</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Manage</th>
+              </tr>
+            </thead>
+            <tbody id="admin-emergencies-table">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= TAB 12: SYSTEM SETTINGS & PRICING ================= -->
+      <section id="admin-tab-settings" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Parking Rates & System Configuration</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Configure hourly parking tariffs by vehicle type, grace period, and facility contacts</p>
+          </div>
+        </div>
+
+        <div style="max-width:720px; background:white; border:1px solid var(--gray-200); border-radius:12px; padding:2rem; box-shadow:var(--shadow);">
+          <form id="admin-settings-form">
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem; border-bottom:1px solid var(--gray-200); padding-bottom:0.5rem;">
+              Hourly Parking Rates (₹)
+            </h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="setting-rate_car_hourly">Car Hourly Rate (₹) *</label>
+                <input type="number" id="setting-rate_car_hourly" class="form-control" step="0.5" required>
+              </div>
+              <div class="form-group">
+                <label for="setting-rate_bike_hourly">Bike / 2-Wheeler Rate (₹) *</label>
+                <input type="number" id="setting-rate_bike_hourly" class="form-control" step="0.5" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="setting-rate_ev_hourly">EV Parking Rate (₹) *</label>
+                <input type="number" id="setting-rate_ev_hourly" class="form-control" step="0.5" required>
+              </div>
+              <div class="form-group">
+                <label for="setting-rate_truck_hourly">Truck / Van Rate (₹) *</label>
+                <input type="number" id="setting-rate_truck_hourly" class="form-control" step="0.5" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="setting-rate_grace_period_mins">Grace Period (Minutes free on checkout) *</label>
+                <input type="number" id="setting-rate_grace_period_mins" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="setting-rate_helmet_flat">Helmet Flat Rental Rate (₹) *</label>
+                <input type="number" id="setting-rate_helmet_flat" class="form-control" step="0.5" required>
+              </div>
+            </div>
+
+            <h3 style="font-size:1.15rem; font-weight:700; margin:1.5rem 0 1rem; border-bottom:1px solid var(--gray-200); padding-bottom:0.5rem;">
+              Facility & Emergency Information
+            </h3>
+            <div class="form-group">
+              <label for="setting-facility_name">Facility Name *</label>
+              <input type="text" id="setting-facility_name" class="form-control" required>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="setting-emergency_helpline">Emergency Helpline Contact *</label>
+                <input type="text" id="setting-emergency_helpline" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="setting-medical_first_aid_contact">Medical & First Aid Post Info *</label>
+                <input type="text" id="setting-medical_first_aid_contact" class="form-control" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="setting-emergency_national_erss">National Emergency (ERSS)</label>
+                <input type="text" id="setting-emergency_national_erss" class="form-control" placeholder="112">
+              </div>
+              <div class="form-group">
+                <label for="setting-emergency_police_number">Police Helpline</label>
+                <input type="text" id="setting-emergency_police_number" class="form-control" placeholder="100 / 112">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="setting-emergency_ambulance_number">Ambulance Helpline</label>
+                <input type="text" id="setting-emergency_ambulance_number" class="form-control" placeholder="108 / 102">
+              </div>
+              <div class="form-group">
+                <label for="setting-emergency_fire_number">Fire Brigade Helpline</label>
+                <input type="text" id="setting-emergency_fire_number" class="form-control" placeholder="101">
+              </div>
+              <div class="form-group">
+                <label for="setting-emergency_highway_helpline">Highway Helpline</label>
+                <input type="text" id="setting-emergency_highway_helpline" class="form-control" placeholder="1033">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="setting-announcement">Live Facility Announcement</label>
+              <textarea id="setting-announcement" class="form-control" rows="2"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-admin btn-block" style="margin-top:1rem; font-size:1rem; padding:0.75rem;">
+              Save Configuration & Rates
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= TAB 13: REPORTS & ANALYTICS ================= -->
+      <section id="admin-tab-reports" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Facility Occupancy & Revenue Reports</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Floor-wise slot utilization, revenue breakdown by service, and payment methods</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadAdminReports()">Refresh</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; margin-bottom:2rem;">
+          <!-- Floor Occupancy -->
+          <div class="stat-card">
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Floor Occupancy Breakdown</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Floor</th>
+                    <th>Total</th>
+                    <th>Available</th>
+                    <th>Occupied</th>
+                    <th>Occupancy %</th>
+                  </tr>
+                </thead>
+                <tbody id="report-floor-table">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Revenue by Service -->
+          <div class="stat-card">
+            <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Revenue by Service Type</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Service Type</th>
+                    <th>Transactions</th>
+                    <th>Total Revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="report-revenue-table">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="stat-card" style="max-width:600px;">
+          <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Revenue by Payment Method</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Transactions</th>
+                  <th>Total Collected</th>
+                </tr>
+              </thead>
+              <tbody id="report-method-table">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 14: GUARD ACTIVITY & TRAFFIC MONITOR ================= -->
+      <section id="admin-tab-traffic" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Guard Activities &amp; Live Traffic Monitor</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Monitor security guard entry/exit actions, lane queues, congestion alerts, and slot flow</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadAdminTraffic()">Refresh</button>
+        </div>
+
+        <div id="admin-traffic-alerts" style="margin-bottom:1.25rem;"></div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Traffic Congestion</div>
+            <div class="stat-value" id="adm-tr-congestion" style="font-size:1.35rem;">Normal</div>
+            <div class="stat-sub" id="adm-tr-mode">Mode: Normal</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Entry Queue / Lane</div>
+            <div class="stat-value" id="adm-tr-entry-q">0</div>
+            <div class="stat-sub" id="adm-tr-entry-lane">Open &amp; Clear</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Exit Queue / Lane</div>
+            <div class="stat-value" id="adm-tr-exit-q">0</div>
+            <div class="stat-sub" id="adm-tr-exit-lane">Open &amp; Clear</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Slots (Avail / Occ)</div>
+            <div class="stat-value" id="adm-tr-slots">0 / 0</div>
+            <div class="stat-sub" id="adm-tr-side">Side Area: 0 waiting</div>
+          </div>
+        </div>
+
+        <h3 style="font-size:1.15rem; font-weight:700; margin-bottom:0.85rem;">Security Guard / Attendant Activity Log</h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Guard / Operator</th>
+                <th>Action</th>
+                <th>Lane</th>
+                <th>Plate</th>
+                <th>Coupon ID</th>
+                <th>Slot</th>
+                <th>Traffic</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="admin-guard-activities-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= ADD SLOT MODAL ================= -->
+  <div id="add-slot-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Add New Parking Slot</h3>
+        <button class="btn-close" onclick="closeAddSlotModal()">&times;</button>
+      </div>
+      <form id="add-slot-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="new-slot-num">Slot Number *</label>
+            <input type="text" id="new-slot-num" class="form-control" placeholder="e.g. F2-11" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="new-slot-floor">Floor *</label>
+              <select id="new-slot-floor" class="form-control" required>
+                <option value="Ground">Ground</option>
+                <option value="Floor 1">Floor 1</option>
+                <option value="Floor 2">Floor 2</option>
+                <option value="Basement">Basement</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-slot-type">Vehicle Type *</label>
+              <select id="new-slot-type" class="form-control" required>
+                <option value="Car">Car</option>
+                <option value="Bike">Bike</option>
+                <option value="EV">EV</option>
+                <option value="Truck">Truck</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="new-slot-status">Initial Status *</label>
+              <select id="new-slot-status" class="form-control" required>
+                <option value="Available">Available</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-slot-rate">Hourly Rate (₹) *</label>
+              <input type="number" id="new-slot-rate" class="form-control" value="20.00" step="0.5" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeAddSlotModal()">Cancel</button>
+          <button type="submit" class="btn btn-admin">Create Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= EDIT SLOT MODAL ================= -->
+  <div id="edit-slot-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Parking Slot <span id="edit-slot-num-display">-</span></h3>
+        <button class="btn-close" onclick="closeEditSlotModal()">&times;</button>
+      </div>
+      <form id="edit-slot-form">
+        <div class="modal-body">
+          <input type="hidden" id="edit-slot-id">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-slot-floor">Floor *</label>
+              <input type="text" id="edit-slot-floor" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="edit-slot-type">Vehicle Type *</label>
+              <select id="edit-slot-type" class="form-control" required>
+                <option value="Car">Car</option>
+                <option value="Bike">Bike</option>
+                <option value="EV">EV</option>
+                <option value="Truck">Truck</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-slot-status">Slot Status *</label>
+              <select id="edit-slot-status" class="form-control" required>
+                <option value="Available">Available</option>
+                <option value="Occupied">Occupied</option>
+                <option value="Reserved">Reserved</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="edit-slot-rate">Hourly Rate (₹) *</label>
+              <input type="number" id="edit-slot-rate" class="form-control" step="0.5" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+              <input type="checkbox" id="edit-slot-active">
+              <span>Slot is active in facility</span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeEditSlotModal()">Cancel</button>
+          <button type="submit" class="btn btn-admin">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= CHECK OUT MODAL ================= -->
+  <div id="checkout-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Vehicle Checkout & Billing</h3>
+        <button class="btn-close" onclick="closeCheckOutModal()">&times;</button>
+      </div>
+      <form id="checkout-form">
+        <div class="modal-body">
+          <input type="hidden" id="co-session-id">
+
+          <div style="background:var(--gray-50); border:1px solid var(--gray-200); border-radius:8px; padding:1rem; margin-bottom:1rem; line-height:1.8;">
+            <div>Coupon ID: <strong id="co-coupon-display">-</strong></div>
+            <div>Recorded Entry Plate: <strong id="co-plate-display">-</strong></div>
+            <div>Slot: <strong id="co-slot-display">-</strong></div>
+            <div>Entry Time: <strong id="co-entry-display">-</strong></div>
+            <div>Total Duration: <strong id="co-duration-display">-</strong></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="co-coupon-id">Verify Coupon ID *</label>
+              <input type="text" id="co-coupon-id" class="form-control" placeholder="Enter Coupon ID (e.g. CPN-...)" required>
+            </div>
+            <div class="form-group">
+              <label for="co-exit-plate">Verify Exit Vehicle Number *</label>
+              <input type="text" id="co-exit-plate" class="form-control" placeholder="Enter exiting vehicle plate">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:-0.5rem;">
+            <label style="display:flex; align-items:center; gap:0.5rem; font-weight:500; font-size:0.85rem; cursor:pointer;">
+              <input type="checkbox" id="co-plate-unreadable">
+              <span>Exit number plate is unreadable / damaged (route to side verification area)</span>
+            </label>
+          </div>
+
+          <div class="alert alert-success" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Total Parking Fee Due:</span>
+            <span style="font-size:1.6rem; font-weight:800; color:var(--success);" id="co-amount-display">₹0.00</span>
+          </div>
+
+          <div class="form-group">
+            <label for="co-payment-method">Payment Method Collected *</label>
+            <select id="co-payment-method" class="form-control" required>
+              <option value="Cash">Cash at Exit Barrier</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Debit Card">Debit Card</option>
+              <option value="UPI / Online">UPI / QR Code</option>
+              <option value="Wallet">Digital Wallet</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="co-notes">Checkout Notes / Receipt ID</label>
+            <input type="text" id="co-notes" class="form-control" placeholder="Optional cashier note">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeCheckOutModal()">Cancel</button>
+          <button type="submit" class="btn btn-success">Record Payment & Raise Barrier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= PARKING COUPON DISPLAY & PRINT MODAL ================= -->
+  <div id="coupon-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Parking Entry Coupon</h3>
+        <button class="btn-close" onclick="closeCouponModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="coupon-printable-area">
+        <div style="border:2px dashed var(--gray-300); border-radius:10px; padding:1.25rem; background:var(--gray-50);">
+          <div style="text-align:center; border-bottom:1px solid var(--gray-200); padding-bottom:0.75rem; margin-bottom:0.85rem;">
+            <div style="font-weight:800; font-size:1.1rem; color:var(--gray-900);">Metro Smart Parking</div>
+            <div style="font-size:0.75rem; color:var(--gray-500); text-transform:uppercase; letter-spacing:0.06em;">Official Vehicle Entry Ticket / Coupon</div>
+          </div>
+          <div style="text-align:center; margin-bottom:1rem;">
+            <div style="font-size:0.75rem; color:var(--gray-500);">UNIQUE COUPON ID</div>
+            <div id="coupon-display-id" style="font-size:1.35rem; font-weight:800; color:var(--primary); letter-spacing:0.04em;">-</div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; font-size:0.9rem;">
+            <div>
+              <div style="font-size:0.75rem; color:var(--gray-500);">Vehicle Number</div>
+              <strong id="coupon-display-plate">-</strong>
+            </div>
+            <div>
+              <div style="font-size:0.75rem; color:var(--gray-500);">Parking Slot</div>
+              <strong id="coupon-display-slot">-</strong>
+            </div>
+            <div>
+              <div style="font-size:0.75rem; color:var(--gray-500);">Entry Time</div>
+              <strong id="coupon-display-entry">-</strong>
+            </div>
+            <div>
+              <div style="font-size:0.75rem; color:var(--gray-500);">Verification Status</div>
+              <strong id="coupon-display-status">-</strong>
+            </div>
+          </div>
+          <div id="coupon-side-area-note" class="alert alert-warning" style="display:none; margin-top:1rem; margin-bottom:0; font-size:0.82rem;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeCouponModal()">Close</button>
+        <button type="button" class="btn btn-primary" onclick="printParkingCoupon()">&#128424; Print Coupon</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SIDE VERIFICATION MODAL (STAFF / ADMIN) ================= -->
+  <div id="side-verify-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Side Area Vehicle Verification</h3>
+        <button class="btn-close" onclick="closeSideVerifyModal()">&times;</button>
+      </div>
+      <form id="side-verify-form">
+        <div class="modal-body">
+          <input type="hidden" id="sv-session-id">
+          <input type="hidden" id="sv-stage">
+
+          <div style="background:var(--warning-light); border:1px solid #fde68a; border-radius:8px; padding:0.9rem; margin-bottom:1rem; font-size:0.875rem; line-height:1.6;">
+            <div><strong>Coupon ID:</strong> <span id="sv-coupon-display">-</span> &bull; <strong>Stage:</strong> <span id="sv-stage-display">-</span></div>
+            <div><strong>Recorded Entry Plate:</strong> <span id="sv-entry-plate-display">-</span> &bull; <strong>Exit Plate:</strong> <span id="sv-exit-plate-display">-</span></div>
+            <div><strong>Side Area:</strong> <span id="sv-area-display">-</span></div>
+            <div><strong>Flag Reason:</strong> <span id="sv-reason-display">-</span></div>
+          </div>
+
+          <div class="form-group">
+            <label for="sv-verified-by">Verifying Staff / Admin *</label>
+            <select id="sv-verified-by" class="form-control" required>
+              <!-- Populated with active staff + admin -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="sv-corrected-plate">Confirmed / Corrected Vehicle Number</label>
+            <input type="text" id="sv-corrected-plate" class="form-control" placeholder="Required if entry plate was unreadable (e.g. KA 01 AB 1234)">
+          </div>
+
+          <div class="form-group" id="sv-slot-group" style="display:none;">
+            <label for="sv-slot-id">Allocate Parking Slot (for Entry Approval)</label>
+            <select id="sv-slot-id" class="form-control">
+              <!-- Populated with available slots -->
+            </select>
+          </div>
+
+          <div class="form-group" id="sv-payment-group" style="display:none;">
+            <label for="sv-payment-method">Exit Payment Method (for Exit Approval)</label>
+            <select id="sv-payment-method" class="form-control">
+              <option value="Cash">Cash</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Debit Card">Debit Card</option>
+              <option value="UPI / Online">UPI / QR Code</option>
+              <option value="Wallet">Digital Wallet</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="sv-notes">Verification Notes / Decision Reason</label>
+            <input type="text" id="sv-notes" class="form-control" placeholder="e.g. Physical plate &amp; RC checked by guard">
+          </div>
+        </div>
+        <div class="modal-footer" style="justify-content:space-between;">
+          <button type="button" class="btn btn-outline" onclick="closeSideVerifyModal()">Cancel</button>
+          <div style="display:flex; gap:0.5rem;">
+            <button type="button" class="btn btn-danger" onclick="submitSideVerification('Reject')">Reject Entry/Exit</button>
+            <button type="button" class="btn btn-success" onclick="submitSideVerification('Approve')">Approve Entry/Exit</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= EMERGENCY RESPONSE MODAL ================= -->
+  <div id="emergency-update-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Manage Emergency Report</h3>
+        <button class="btn-close" onclick="closeEmergencyResponseModal()">&times;</button>
+      </div>
+      <form id="emergency-update-form">
+        <div class="modal-body">
+          <input type="hidden" id="em-update-id">
+
+          <div class="form-group">
+            <label for="em-update-status">Incident Status *</label>
+            <select id="em-update-status" class="form-control" required>
+              <option value="Reported">Reported</option>
+              <option value="Investigating">Investigating</option>
+              <option value="Dispatched">Dispatched Security / First Aid</option>
+              <option value="Resolved">Resolved / Closed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Existing Response Log:</label>
+            <div id="em-existing-notes" style="background:var(--gray-50); border:1px solid var(--gray-200); border-radius:6px; padding:0.75rem; font-size:0.85rem; max-height:120px; overflow-y:auto;">
+              -
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="em-update-notes">Add Dispatch / Response Notes</label>
+            <textarea id="em-update-notes" class="form-control" rows="3" placeholder="e.g. Guard GRD-102 dispatched with first aid kit at 14:15..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeEmergencyResponseModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Emergency Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/admin_dashboard.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guard Console - Smart Parking System</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+  <header class="top-navbar">
+    <div class="brand-container">
+      <div class="brand-logo-icon" style="background:linear-gradient(135deg, var(--success), #15803d);">&#128110;</div>
+      <div>
+        <div class="brand-title">Metro Smart Parking</div>
+        <div class="brand-subtitle">Security Guard &amp; Attendant Operations</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <div class="user-profile-badge">
+        <span id="guard-display-name">Loading...</span>
+        <span class="role-tag" style="background:var(--success-light); color:var(--success);">Guard</span>
+      </div>
+      <button id="btn-guard-logout" class="btn btn-outline btn-sm">Log Out</button>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li>
+          <button class="nav-link active" data-tab="guard-tab-gate">
+            <span>&#128678;</span> Entry &amp; Exit Gate
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="guard-tab-traffic">
+            <span>&#128680;</span> Traffic Management
+          </button>
+        </li>
+        <li>
+          <button class="nav-link" data-tab="guard-tab-activity">
+            <span>&#128203;</span> Guard Activity Log
+          </button>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <div style="font-size:0.75rem; color:var(--gray-500); line-height:1.4;">
+          Gate &amp; Traffic Control<br>
+          <strong style="color:var(--success);">Guard Duty Active</strong>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- TAB 1: GUARD ENTRY, EXIT & SIDE VERIFICATION -->
+      <section id="guard-tab-gate" class="tab-panel active">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Guard Gate Entry, Exit &amp; Verification</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Assign slots, verify plates, issue coupons, process exits, and manage side verification</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadGuardGate()">Refresh</button>
+        </div>
+
+        <div id="guard-congestion-banner" class="alert alert-warning" style="display:none;"></div>
+
+        <div style="display:grid; grid-template-columns: 360px 1fr; gap:1.5rem; align-items:start;">
+          <!-- Left Column: Entry & Exit Forms -->
+          <div style="display:flex; flex-direction:column; gap:1.25rem;">
+            <div class="stat-card">
+              <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:0.85rem;">Vehicle Arrival &amp; Coupon Issue</h3>
+              <form id="guard-entry-form">
+                <div class="form-group">
+                  <label for="g-slot-id">Select Available Slot *</label>
+                  <select id="g-slot-id" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="g-plate">Vehicle Registration Number *</label>
+                  <input type="text" id="g-plate" class="form-control" placeholder="e.g. KA 01 AB 1234">
+                  <label style="display:flex; align-items:center; gap:0.5rem; margin-top:0.45rem; font-weight:500; font-size:0.8rem; cursor:pointer;">
+                    <input type="checkbox" id="g-plate-unreadable">
+                    <span>Plate unreadable / invalid (route to side area)</span>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label for="g-type">Vehicle Type *</label>
+                  <select id="g-type" class="form-control" required>
+                    <option value="Car">Car</option>
+                    <option value="Bike">Bike</option>
+                    <option value="EV">EV</option>
+                    <option value="Truck">Truck</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="g-notes">Notes</label>
+                  <input type="text" id="g-notes" class="form-control" placeholder="Optional entry notes">
+                </div>
+                <div class="form-group" style="background:var(--warning-light); border:1px solid #fde68a; border-radius:6px; padding:0.6rem;">
+                  <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0; font-size:0.82rem; cursor:pointer;">
+                    <input type="checkbox" id="g-is-emergency" onchange="document.getElementById('g-em-svc-wrap').style.display=this.checked?'block':'none'">
+                    <span>Authorized Emergency Vehicle Priority</span>
+                  </label>
+                  <div id="g-em-svc-wrap" style="display:none; margin-top:0.5rem;">
+                    <select id="g-em-service" class="form-control">
+                      <option value="Police">Police</option>
+                      <option value="Ambulance">Ambulance</option>
+                      <option value="Fire Brigade">Fire Brigade</option>
+                      <option value="Authorized Emergency">Authorized Emergency</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">&#10148; Verify Plate &amp; Issue Coupon</button>
+              </form>
+            </div>
+
+            <div class="stat-card">
+              <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:0.85rem;">Vehicle Exit &amp; Coupon Verification</h3>
+              <form id="guard-exit-form">
+                <div class="form-group">
+                  <label for="g-exit-coupon">Scan / Enter Coupon ID *</label>
+                  <input type="text" id="g-exit-coupon" class="form-control" placeholder="e.g. CPN-261218-XXXXXX" required>
+                </div>
+                <div class="form-group">
+                  <label for="g-exit-plate">Verify Vehicle Number Plate *</label>
+                  <input type="text" id="g-exit-plate" class="form-control" placeholder="e.g. KA 01 AB 1234">
+                  <label style="display:flex; align-items:center; gap:0.5rem; margin-top:0.45rem; font-weight:500; font-size:0.8rem; cursor:pointer;">
+                    <input type="checkbox" id="g-exit-unreadable">
+                    <span>Exit plate unreadable / damaged</span>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label for="g-exit-slot">Check Assigned Parking Slot</label>
+                  <input type="text" id="g-exit-slot" class="form-control" placeholder="e.g. G-01 (optional check)">
+                </div>
+                <div class="form-group">
+                  <label for="g-exit-payment">Payment Method</label>
+                  <select id="g-exit-payment" class="form-control">
+                    <option value="Cash">Cash</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="UPI / Online">UPI / QR Code</option>
+                    <option value="Wallet">Digital Wallet</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-success btn-block">&#10003; Verify &amp; Complete Exit</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right Column: Parked Vehicles & Side Verification Queue -->
+          <div>
+            <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:0.75rem;">Currently Parked Vehicles</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Coupon ID</th>
+                    <th>Slot</th>
+                    <th>Plate</th>
+                    <th>Type</th>
+                    <th>Entry Time</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="guard-active-sessions"></tbody>
+              </table>
+            </div>
+
+            <h3 style="font-size:1.1rem; font-weight:700; color:var(--warning); margin:1.5rem 0 0.75rem;">Side Verification Area Queue</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Coupon ID</th>
+                    <th>Stage</th>
+                    <th>Recorded / Exit Plate</th>
+                    <th>Reason &amp; Side Area</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="guard-verification-queue"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TRAFFIC MANAGEMENT -->
+      <section id="guard-tab-traffic" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Gate Traffic &amp; Congestion Management</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Monitor entry/exit queues, slot capacity, congestion alerts, and keep lanes clear</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadGuardTraffic()">Refresh</button>
+        </div>
+
+        <div id="traffic-alerts-box" style="margin-bottom:1.25rem;"></div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Congestion Status</div>
+            <div class="stat-value" id="tr-congestion-level" style="font-size:1.35rem;">Normal</div>
+            <div class="stat-sub" id="tr-flow-mode">Mode: Normal</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Entry Queue</div>
+            <div class="stat-value" id="tr-entry-count">0</div>
+            <div class="stat-sub" id="tr-entry-lane">Open &amp; Clear</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Exit Queue</div>
+            <div class="stat-value" id="tr-exit-count">0</div>
+            <div class="stat-sub" id="tr-exit-lane">Open &amp; Clear</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Available / Occupied Slots</div>
+            <div class="stat-value" id="tr-slots-summary">0 / 0</div>
+            <div class="stat-sub" id="tr-occupancy-pct">0% occupied</div>
+          </div>
+        </div>
+
+        <div class="filter-bar" style="justify-content:space-between;">
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="setTrafficFlow('Normal', false)">Set Normal Flow</button>
+            <button class="btn btn-admin btn-sm" onclick="setTrafficFlow('Heavy Traffic Express', false)">Enable Heavy Traffic Express</button>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="setTrafficFlow(null, true)">Divert Stalled Vehicles to Side Area (Unblock Lanes)</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 320px 1fr; gap:1.5rem; align-items:start;">
+          <div class="stat-card">
+            <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:0.85rem;">Add Vehicle to Lane Queue</h3>
+            <form id="traffic-queue-form">
+              <div class="form-group">
+                <label for="tq-lane">Gate Lane *</label>
+                <select id="tq-lane" class="form-control" required>
+                  <option value="Entry">Entry Lane</option>
+                  <option value="Exit">Exit Lane</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="tq-plate">Vehicle Number *</label>
+                <input type="text" id="tq-plate" class="form-control" placeholder="e.g. KA 01 AB 1234" required>
+              </div>
+              <div class="form-group">
+                <label for="tq-type">Vehicle Type *</label>
+                <select id="tq-type" class="form-control" required>
+                  <option value="Car">Car</option>
+                  <option value="Bike">Bike</option>
+                  <option value="EV">EV</option>
+                  <option value="Truck">Truck</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="tq-coupon">Coupon ID (if exiting)</label>
+                <input type="text" id="tq-coupon" class="form-control" placeholder="Optional CPN-...">
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Log to Queue</button>
+            </form>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+            <div>
+              <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:0.6rem;">Current Entry Queue</h3>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Plate</th>
+                      <th>Type</th>
+                      <th>Flow Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tr-entry-queue-table"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:0.6rem;">Current Exit Queue</h3>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Plate</th>
+                      <th>Coupon</th>
+                      <th>Flow Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tr-exit-queue-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: GUARD ACTIVITY LOG -->
+      <section id="guard-tab-activity" class="tab-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Guard Actions &amp; Gate Audit Log</h2>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Recorded vehicle entries, exits, coupon verifications, and traffic actions</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadGuardActivities()">Refresh</button>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Guard</th>
+                <th>Action</th>
+                <th>Lane</th>
+                <th>Plate</th>
+                <th>Coupon ID</th>
+                <th>Slot</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="guard-activity-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- COUPON MODAL -->
+  <div id="g-coupon-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Parking Entry Coupon</h3>
+        <button class="btn-close" onclick="closeGuardCouponModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="g-coupon-printable">
+        <div style="border:2px dashed var(--gray-300); border-radius:10px; padding:1.25rem; background:var(--gray-50);">
+          <div style="text-align:center; border-bottom:1px solid var(--gray-200); padding-bottom:0.75rem; margin-bottom:0.85rem;">
+            <div style="font-weight:800; font-size:1.1rem;">Metro Smart Parking</div>
+            <div style="font-size:0.75rem; color:var(--gray-500);">GUARD ISSUED ENTRY COUPON</div>
+          </div>
+          <div style="text-align:center; margin-bottom:1rem;">
+            <div style="font-size:0.75rem; color:var(--gray-500);">UNIQUE COUPON ID</div>
+            <div id="g-cpn-id" style="font-size:1.35rem; font-weight:800; color:var(--primary);">-</div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; font-size:0.9rem;">
+            <div><div style="font-size:0.75rem; color:var(--gray-500);">Vehicle Number</div><strong id="g-cpn-plate">-</strong></div>
+            <div><div style="font-size:0.75rem; color:var(--gray-500);">Parking Slot</div><strong id="g-cpn-slot">-</strong></div>
+            <div><div style="font-size:0.75rem; color:var(--gray-500);">Entry Time</div><strong id="g-cpn-entry">-</strong></div>
+            <div><div style="font-size:0.75rem; color:var(--gray-500);">Status</div><strong id="g-cpn-status">-</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeGuardCouponModal()">Close</button>
+        <button type="button" class="btn btn-primary" onclick="printGuardCoupon()">Print Coupon</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUARD SIDE VERIFICATION MODAL -->
+  <div id="g-verify-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Side Area Verification</h3>
+        <button class="btn-close" onclick="closeGuardVerifyModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="gv-session-id">
+        <input type="hidden" id="gv-stage">
+        <div style="background:var(--warning-light); border:1px solid #fde68a; border-radius:8px; padding:0.9rem; margin-bottom:1rem; font-size:0.875rem;">
+          <div><strong>Coupon:</strong> <span id="gv-coupon">-</span> &bull; <strong>Stage:</strong> <span id="gv-stage-disp">-</span></div>
+          <div><strong>Entry Plate:</strong> <span id="gv-entry-plate">-</span> &bull; <strong>Exit Plate:</strong> <span id="gv-exit-plate">-</span></div>
+          <div><strong>Reason:</strong> <span id="gv-reason">-</span></div>
+        </div>
+        <div class="form-group">
+          <label for="gv-corrected-plate">Confirmed / Corrected Plate Number</label>
+          <input type="text" id="gv-corrected-plate" class="form-control" placeholder="e.g. KA 01 AB 1234">
+        </div>
+        <div class="form-group" id="gv-slot-group" style="display:none;">
+          <label for="gv-slot-id">Assign Available Slot</label>
+          <select id="gv-slot-id" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label for="gv-notes">Verification Notes</label>
+          <input type="text" id="gv-notes" class="form-control" placeholder="Physical inspection notes">
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn btn-outline" onclick="closeGuardVerifyModal()">Cancel</button>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" class="btn btn-danger" onclick="submitGuardSideVerify('Reject')">Reject</button>
+          <button type="button" class="btn btn-success" onclick="submitGuardSideVerify('Approve')">Approve</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/guard_dashboard.js"></script>
+</body>
+</html>

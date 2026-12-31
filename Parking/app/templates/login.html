@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Login - Smart Parking System</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="top-navbar">
+    <div class="brand-container">
+      <div class="brand-logo-icon">P</div>
+      <div>
+        <a href="/" class="brand-title" style="text-decoration:none;">Metro Smart Parking</a>
+        <div class="brand-subtitle">User Sign In</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a href="/" class="btn btn-outline btn-sm">Home</a>
+      <a href="/register" class="btn btn-primary btn-sm">New Registration</a>
+      <a href="/admin-login" class="btn btn-admin btn-sm">Admin Portal</a>
+    </div>
+  </header>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>User Sign In</h2>
+        <p>Access your vehicles, parking bookings, and history</p>
+      </div>
+
+      <div id="auth-error" class="alert alert-danger" style="display:none;"></div>
+
+      <form id="user-login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" class="form-control" placeholder="Enter username (e.g. johndoe)" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+        </div>
+
+        <div style="margin-bottom:1.25rem; font-size:0.85rem; color:var(--gray-500); background:var(--gray-50); padding:0.6rem; border-radius:6px; border:1px solid var(--gray-200);">
+          <strong>Demo User:</strong> username: <code>johndoe</code> &nbsp;|&nbsp; password: <code>User@12345</code>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <div style="margin-top:1.5rem; text-align:center; font-size:0.875rem;">
+        Don't have an account? <a href="/register" style="font-weight:600;">Register here</a><br><br>
+        Security Guard / Attendant? <a href="/guard-login" style="color:var(--success); font-weight:600;">Go to Guard Login</a><br>
+        Facility admin? <a href="/admin-login" style="color:var(--admin-accent); font-weight:600;">Switch to Admin Login</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/auth.js"></script>
+</body>
+</html>
+

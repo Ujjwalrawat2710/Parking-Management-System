@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Guard Login - Smart Parking System</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+  <header class="top-navbar">
+    <div class="brand-container">
+      <div class="brand-logo-icon" style="background:linear-gradient(135deg, var(--success), #15803d);">&#128110;</div>
+      <div>
+        <a href="/" class="brand-title" style="text-decoration:none;">Metro Smart Parking</a>
+        <div class="brand-subtitle">Security Guard &amp; Attendant Gate Console</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <a href="/" class="btn btn-outline btn-sm">Home</a>
+      <a href="/login" class="btn btn-primary btn-sm">User Portal</a>
+      <a href="/admin-login" class="btn btn-admin btn-sm">Admin Portal</a>
+    </div>
+  </header>
+
+  <div class="auth-wrapper">
+    <div class="auth-card" style="border-top: 4px solid var(--success);">
+      <div class="auth-header">
+        <div style="font-size:2rem; margin-bottom:0.5rem;">&#128110;</div>
+        <h2>Security Guard Sign In</h2>
+        <p>Manage vehicle entry, exit, coupons, verification &amp; traffic flow</p>
+      </div>
+
+      <div id="auth-error" class="alert alert-danger" style="display:none;"></div>
+
+      <form id="guard-login-form">
+        <div class="form-group">
+          <label for="username">Guard Username</label>
+          <input type="text" id="username" class="form-control" placeholder="Guard username (e.g. guard)" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="Guard password" required>
+        </div>
+
+        <div style="margin-bottom:1.25rem; font-size:0.85rem; color:var(--gray-500); background:var(--success-light); padding:0.6rem; border-radius:6px; border:1px solid #bbf7d0;">
+          <strong>Demo Guard:</strong> username: <code>guard</code> &nbsp;|&nbsp; password: <code>Guard@12345</code>
+        </div>
+
+        <button type="submit" class="btn btn-success btn-block">Sign In to Guard Console</button>
+      </form>
+
+      <div style="margin-top:1.5rem; text-align:center; font-size:0.875rem;">
+        Driver / customer? <a href="/login" style="color:var(--primary); font-weight:600;">Go to User Login</a><br>
+        Facility admin? <a href="/admin-login" style="color:var(--admin-accent); font-weight:600;">Go to Admin Login</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/auth.js"></script>
+</body>
+</html>
